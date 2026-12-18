@@ -18,8 +18,13 @@ runs:
   - name: Push Next Development Version
     shell: bash
     env:
-      VERSION: ${{ steps.compute-next-snapshot.outputs.snapshot-version }}
+      VERSION: ${{ steps.compute-next-snapshot.outputs.version }}
     run: |
+      if test -z "$VERSION"
+      then
+        echo "::error::The next development version could not be computed"
+        exit 1
+      fi
       if test -f pom.xml
       then
         mvn versions:set -DnewVersion=$VERSION -DgenerateBackupPoms=false -DprocessAllModules=true -B -ntp
